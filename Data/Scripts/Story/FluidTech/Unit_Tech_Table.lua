@@ -21,7 +21,7 @@ Fluid_Tech_Unit_Table = {
             Requirements_Met = false,
         },
     },
-    Categories = { -- WIP
+    Categories = {
         ["FRIGATE"] = {
             Requirements = {
                 ["Industrial"] = 25,

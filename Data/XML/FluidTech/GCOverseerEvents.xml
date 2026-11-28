@@ -21,4 +21,12 @@
         <Rewward_Param1></Rewward_Param1>
         <Perpetual>True</Perpetual>
     </Event>
+
+    <Event Name="FT_Display">
+        <Event_Type>STORY_AI_NOTIFICATION</Event_Type>
+        <Event_Param2>ACTIVATE_FT_DISPLAY</Event_Param2>
+        <Story_Dialog>FluidTech/Dialog_FTDisplay</Story_Dialog>
+		<Story_Chapter>1</Story_Chapter>
+		<Story_Tag>FT_DISPLAY</Story_Tag>
+    </Event>
 </Story>

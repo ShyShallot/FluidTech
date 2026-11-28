@@ -1,0 +1,12 @@
+How to Setup
+
+Add FluidTech\Test_Structures.xml to your GameObjectFiles.XML like so <File>FluidTech\Test_Structures.xml</File> at the bottom of the file
+
+or create your own structures and add them to Scripts/Story/FluidTech/Unit_Tech_Table.lua, look for the Example entries there for setup
+
+Then for the System to work you need to add it to a Galactic Conquest Plot File like so
+
+    <Lua_Script>GCOverseer</Lua_Script>
+	<Active_Plot>FluidTech\GCOverseerEvents.xml</Active_Plot>
+
+GCOverseer.lua is an Example GC Handler file, AOTR or EAWX may have pre-setup files in a similar structure that FluidTech can be attached to.

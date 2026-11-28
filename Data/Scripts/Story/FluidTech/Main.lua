@@ -1,14 +1,22 @@
 require("PGStoryMode")
 
+--[[
+    Script Made by ShyShallot, See GitHub Repo: https://github.com/ShyShallot/FluidTech
+
+    Feel free to use in your mod, however please Credit me!
+
+    Distribution is welcome and encouraged as long as it is not being sold in any way.
+
+    If you see this script in a paid mod or being distributed in a paid manner please email me here: dylparsons808@gmail.com
+]]--
+
 ---@class Fluid_Tech_Main
 Fluid_Tech = {
     
-    Tech_Values = {
+    Tech_Values = { -- LUA is case sensitive, and these must match exactly to how they are in the Unit Tech Table
         Scientific = 0,
         Industrial = 0,
     },
-
-    Last_Structure_List_Count = 0,
 
     ---@type GameObject[]
     Specific_Structure_List = {},
@@ -20,12 +28,8 @@ Fluid_Tech = {
     
     Is_Dirty = false, -- When true, allows the Fluid Tech to update
 
-    Are_Structures_Dirty = false,
-
-    Structure_Type_Search = "FluidTechStructure",
-
     ---@type Notifications|nil
-    Notifications = nil,
+    Notifications = nil, -- Unused
 
     ---@type PlayerWrapper|nil
     Human = nil,
@@ -37,6 +41,8 @@ Fluid_Tech = {
 
     ---@type table|nil
     External_Unit_Table = nil,
+
+    Display_Activated = false,
 }
 ---@param HumanPlayer PlayerWrapper|nil
 ---@param Unit_Table table|nil
@@ -86,7 +92,13 @@ function Fluid_Tech:Init(HumanPlayer, Unit_Table, Plot_File_Location)
 
     self:Check_Units()
 
+    self:Handle_Display()
+
     self.Setup = true
+
+    for Type_Name, Value in pairs(self.Tech_Values) do
+        GlobalValue.Set("FluidTech_Value_" .. tostring(Type_Name), Value)
+    end
 
     DebugMessage("%s -- FluidTech Successfuly Initalized", tostring(Script))
 end
@@ -108,6 +120,8 @@ function Fluid_Tech:Update()
     end
 
     self:Calculate_Tech_Values()
+
+    self:Handle_Display()
 
     --self.Notifications:Process_Events()
 
@@ -163,9 +177,27 @@ function Fluid_Tech:Calculate_Tech_Values()
             if Old_Value ~= Value then
                 self.Is_Dirty = true
                 self.Tech_Values[Type_Name] = Value
+
+                GlobalValue.Set("FluidTech_Value_" .. tostring(Type_Name), Value)
             end
         end
     end
+end
+
+---@param value_name string
+---@return number
+function Fluid_Tech:Get_Tech_Value(value_name)
+    if type(value_name) ~= "string" then
+        return 0
+    end
+
+    local Value = self.Tech_Values[value_name]
+
+    if type(Value) ~= "number" then
+        return 0
+    end
+
+    return Value
 end
 
 --[[
@@ -209,6 +241,10 @@ function Fluid_Tech:Resolve_Unit_Category(unit_type_name)
     unit_type_name = string.upper(unit_type_name)
 
     local Unit_Entry = self.External_Unit_Table[unit_type_name]
+
+    if Unit_Entry == nil then
+        return nil
+    end
 
     if Unit_Entry.Categories ~= nil then
         return Unit_Entry.Categories
@@ -421,6 +457,10 @@ function Fluid_Tech:Lock_Unit_Type(unit_type_name, needs_unlock)
         Event_Name = "ENABLE_UNIT_CONSTRUCTION"
     end
 
+    if Event == nil then
+        return
+    end
+
     Event.Set_Reward_Parameter(0, unit_type)
 
     Story_Event(Event_Name)
@@ -442,6 +482,53 @@ function Fluid_Tech:Is_Object_Unlocked(unit_type_name)
     return Unit_Data.Requirements_Met
 end
 
+function Fluid_Tech:Activate_Display()
+    if self.Display_Activated then
+        return
+    end
+
+    Story_Event("ACTIVATE_FT_DISPLAY")
+
+    self.Display_Activated = true
+end
+
+function Fluid_Tech:Handle_Display()
+
+    if self.Plot == nil then
+        return
+    end
+
+    if not self.Display_Activated then
+        return
+    end
+
+    local Display_Event = self.Plot.Get_Event("FT_Display")
+
+    if Display_Event == nil then
+        return
+    end
+
+    Display_Event.Clear_Dialog_Text()
+
+    Display_Event.Add_Dialog_Text("")
+
+    Display_Event.Add_Dialog_Text("Current Resources:")
+
+    Display_Event.Add_Dialog_Text("")
+
+    for Resource_Name, Value in pairs(self.Tech_Values) do
+        Display_Event.Add_Dialog_Text(Resource_Name .. ": " .. tostring(Value))
+
+        -- Use below if you have a TXT ID you want to use
+        --Display_Event.Add_Dialog_Text("TEXT_EXAMPLE_ID", tostring(Value))
+
+        Display_Event.Add_Dialog_Text("")
+    end
+
+    Display_Event.Add_Dialog_Text("")
+end
+
+-- DEPRECATED
 ---@param object_type_name string|nil
 ---@param is_bad boolean|nil If not true, we assume its a good event, thus add to our values
 function Fluid_Tech:Process_Incoming_Event(object_type_name, is_bad)
@@ -480,13 +567,13 @@ function Fluid_Tech:Process_Incoming_Event(object_type_name, is_bad)
 
     self.Is_Dirty = true
 
-    self.Tech_Values:Add_Value(Structure_Amount, Structure_Data.Type)
+    self:Add_Value(Structure_Amount, Structure_Data.Type)
 
 end
 
 ---@param add_value number
 ---@param value_type string Case Sensitive
-function Fluid_Tech.Tech_Values:Add_Value(add_value, value_type)
+function Fluid_Tech:Add_Value(add_value, value_type)
     if type(add_value) ~= "number" then
        return
     end
@@ -495,15 +582,15 @@ function Fluid_Tech.Tech_Values:Add_Value(add_value, value_type)
         return
     end
 
-    if self[value_type] == nil then
+    if self.Tech_Values[value_type] == nil then
         return
     end
 
-    local new_value = self[value_type] + add_value
+    local new_value = self.Tech_Values[value_type] + add_value
 
     if type(new_value) == "number" then
         DebugMessage("%s -- Adding %s to Tech Value %s. New Value: %s", tostring(Script), tostring(add_value), tostring(value_type), tostring(new_value))
-        self[value_type] = new_value
+        self.Tech_Values[value_type] = new_value
     end
 
 end

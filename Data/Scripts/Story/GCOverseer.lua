@@ -27,9 +27,9 @@ function Init_GC(message)
         return
     end
 
-    Player = Find_Human_Player()
+    Player = Find_Human_Player() -- FluidTech only affects the Player currently, AI will not properly use this system currently
 
-    local Example_Table = require("FluidTech/Example_Table") 
+    local Example_Table = require("FluidTech/Example_Table") -- Replace this with your unit table
     
     FluidTech = require("FluidTech/Main")
 
@@ -37,15 +37,13 @@ function Init_GC(message)
         return
     end
 
-    FluidTech:Init(Player, Example_Table, "FluidTech\\GCOverseerEvents.xml")
+    FluidTech:Init(Player, Example_Table, "FluidTech\\GCOverseerEvents.xml") -- Replace this if you have a different plot file you want to use, however make sure you carry over the events
 
-    if not FluidTech.Setup then
+    if not FluidTech.Setup then -- Unneeded for actual use, this is only here for the example script
         return
     end
 
-    --FluidTech.Notifications:Subscribe(Galactic_Unit_Produced,"GALACTIC_PRODUCTION_EVENT")
-
-    --FluidTech.Notifications:Subscribe(Galactic_Unit_Destoryed,"GALACTIC_DESTRUCTION_EVENT")
+    FluidTech:Activate_Display() -- Comment this out to disable the default display
 
     Set_Next_State("Flush")
 end
@@ -60,6 +58,10 @@ function Update(message)
     end
 
     FluidTech:Update()
+
+    DebugMessage("%s -- Value for Industrial: %s", tostring(Script), tostring(GlobalValue.Get("FluidTech_Value_Industrial")))
+
+    DebugMessage("%s -- Value for Scientific: %s", tostring(Script), tostring(GlobalValue.Get("FluidTech_Value_Scientific")))
 end
 
 function Flush(message)
@@ -82,17 +84,4 @@ function Find_Human_Player()
     end
 
     return nil
-end
-
----@param object_type_name string
-function Galactic_Unit_Produced(object_type_name)
-    DebugMessage("%s -- Unit Produced: %s", tostring(Script), tostring(object_type_name))
-
-    FluidTech:Process_Incoming_Event(object_type_name)
-end
----@param object_type_name string
-function Galactic_Unit_Destoryed(object_type_name)
-    DebugMessage("%s -- Unit Destroyed: %s", tostring(Script), tostring(object_type_name))
-
-    FluidTech:Process_Incoming_Event(object_type_name, true)
 end
